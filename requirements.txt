@@ -1,0 +1,6 @@
+pymupdf4llm
+langchain-openai
+langchain-experimental
+python-dotenv
+azure-search-documents
+psycopg2-binary
