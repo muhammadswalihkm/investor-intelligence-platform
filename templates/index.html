@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investor Intelligence Platform</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <header>
+        <h1>AI-Powered Investor Intelligence</h1>
+        <p>Annual Report Analysis Platform</p>
+    </header>
+
+    <main>
+        <section class="panel upload-section">
+            <h2>Upload Annual Report</h2>
+
+            <p>Filename format: company_year.pdf</p>
+
+            <input type="file" id="pdf-file" accept=".pdf">
+
+            <button id="upload-button" onclick="uploadReport()">
+                Upload and Analyze
+            </button>
+
+            <p id="upload-status"></p>
+        </section>
+        <section class="controls">
+            <h2>Financial Dashboard</h2>
+
+            <input id="company" type="text"
+                   placeholder="Company" value="apple">
+
+            <input id="year" type="number"
+                   placeholder="Year" value="2024">
+
+            <button onclick="loadDashboard()">
+                Load Dashboard
+            </button>
+
+            <p id="status"></p>
+        </section>
+
+        <section id="metrics" class="metrics-grid"></section>
+
+        <section class="insights">
+            <div class="panel">
+                <h2>Risk Factors</h2>
+                <ul id="risk-factors"></ul>
+            </div>
+
+            <div class="panel">
+                <h2>Growth Drivers</h2>
+                <ul id="growth-drivers"></ul>
+            </div>
+        </section>
+        <section class="panel chat-section">
+            <h2>AI Financial Analyst</h2>
+
+            <p>Ask questions about the selected company's annual report.</p>
+
+            <div id="chat-history"></div>
+
+            <textarea id="question"
+                placeholder="Ask a financial question..."
+                rows="3"></textarea>
+
+            <button id="chat-button" onclick="askQuestion()">
+                Ask AI
+            </button>
+        </section>
+    </main>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

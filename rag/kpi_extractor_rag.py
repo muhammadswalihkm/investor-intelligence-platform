@@ -4,6 +4,8 @@ from vectorstore.azure_ai_search import Retriever
 
 from llm.azure_openai import get_structured_completion
 
+import time
+
 class FinancialMetrics(BaseModel):
     revenue: str | int | None = Field(None, alias="Revenue")
 
@@ -38,12 +40,33 @@ def retrieve_context(
     for {company} fiscal year {year}
     """
 
-    documents = retriever.invoke(
-        query=query,
-        company=company,
-        year=year,
-        top_k=20
-    )
+    documents = []
+    max_attempts = 12
+
+    for attempt in range(max_attempts):
+
+        documents = retriever.invoke(
+            query=query,
+            company=company,
+            year=year,
+            top_k=20
+        )
+
+        if documents:
+            break
+
+        print(
+            f"No documents found. Attempt {attempt + 1}/{max_attempts}",
+            flush=True
+        )
+
+        if attempt < max_attempts - 1:
+            time.sleep(5)
+
+    if not documents:
+        raise RuntimeError(
+            "No searchable documents found after retries."
+        )
 
     return "\n\n".join(
         doc.page_content

@@ -7,6 +7,11 @@ from dotenv import load_dotenv
 from llm.azure_openai import get_embeddings
 from vectorstore.azure_ai_search import AzureAISearchVectorStore
 
+from rag.kpi_extractor_rag import extract_financial_metrics
+from database.save_metrics import save_metrics
+from vectorstore.azure_ai_search import Retriever
+
+
 load_dotenv()
 
 
@@ -61,6 +66,31 @@ def ingest_document(pdf_path: str, embeddings, vector_store) -> None:
         year=year,
         source_file=pdf_file.name
     )
+
+
+    vector_store.wait_until_searchable(
+        company=company,
+        year=year,
+        source_file=pdf_file.name,
+        expected_count=len(chunks)
+    )
+    
+    retriever = Retriever(vector_store.client)
+
+    metrics = extract_financial_metrics(
+        retriever=retriever,
+        company=company,
+        year=int(year)
+    )
+
+    save_metrics(
+        company=company,
+        year=int(year),
+        metrics=metrics
+    )
+
+
+
 
 def ingest_directory(input_dir: str) -> None:
 

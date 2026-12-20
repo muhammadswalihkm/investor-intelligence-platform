@@ -6,6 +6,8 @@ from vectorstore.azure_ai_search import (
 )
 from rag.kpi_extractor_rag import extract_financial_metrics
 
+from database.save_metrics import save_metrics
+
 load_dotenv()
 
 vector_store = AzureAISearchVectorStore(
@@ -18,8 +20,14 @@ retriever = Retriever(vector_store.client)
 
 metrics = extract_financial_metrics(
     retriever=retriever,
-    company="apple",
+    company="tesla",
     year=2024
+)
+
+save_metrics(
+    company="tesla",
+    year=2024,
+    metrics=metrics
 )
 
 print(metrics.model_dump_json(indent=4))

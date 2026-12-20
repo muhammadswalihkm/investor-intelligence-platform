@@ -4,3 +4,6 @@ langchain-experimental
 python-dotenv
 azure-search-documents
 psycopg2-binary
+fastapi
+uvicorn
+python-multipart
