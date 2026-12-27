@@ -4,6 +4,10 @@ import uuid
 import time
 from types import SimpleNamespace
 
+from azure.search.documents.models import VectorizedQuery
+from llm.azure_openai import get_embeddings
+
+
 
 class AzureAISearchVectorStore:
 
@@ -129,15 +133,19 @@ class Retriever:
 
     def __init__(self, client):
         self.client = client
+        self.embeddings = get_embeddings()
 
     def invoke(
         self,
         query: str,
         company: str | None = None,
         year: int | None = None,
-        top_k: int = 20
+        top_k: int = 20,
+        search_mode: str = "hybrid"
     ):
 
+        if search_mode not in ("keyword", "vector", "hybrid"):
+            raise ValueError("Invalid search mode")
         filter_expr = None
 
         if company and year:
@@ -149,8 +157,21 @@ class Retriever:
                 f"and year eq '{year}'"
             )
 
+
+        vector_query = None
+        if search_mode in ("vector", "hybrid"):
+
+            query_vector = self.embeddings.embed_query(query)
+
+            vector_query = VectorizedQuery(
+                vector=query_vector,
+                k_nearest_neighbors=50,
+                fields="content_vector"
+            )
+
         results = self.client.search(
-            search_text=query,
+            search_text=query if search_mode != "vector" else None,
+            vector_queries=[vector_query] if vector_query else None,
             top=top_k,
             filter=filter_expr
         )
